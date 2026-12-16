@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reproductor de letras</title>
+<link rel="icon" href="personaje.png">
+<script>
+  // Navegadores viejos (p. ej. televisores Samsung 2017) no entienden esta versión: van a la versión TV
+  if (!(window.CSS && CSS.supports && CSS.supports('--a', '0'))) location.replace('tv.html');
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="no-cover">
+
+<!-- Íconos (se reutilizan con <use href="#i-...">) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M11 6.2v11.6a.8.8 0 0 1-1.25.66L1.5 12.66a.8.8 0 0 1 0-1.32l8.25-5.8A.8.8 0 0 1 11 6.2zm11 0v11.6a.8.8 0 0 1-1.25.66l-8.25-5.8a.8.8 0 0 1 0-1.32l8.25-5.8a.8.8 0 0 1 1.25.66z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M13 6.2v11.6a.8.8 0 0 0 1.25.66l8.25-5.8a.8.8 0 0 0 0-1.32l-8.25-5.8A.8.8 0 0 0 13 6.2zm-11 0v11.6a.8.8 0 0 0 1.25.66l8.25-5.8a.8.8 0 0 0 0-1.32l-8.25-5.8A.8.8 0 0 0 2 6.2z"/></symbol>
+  <symbol id="i-lyrics" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4v-4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/><path d="M8 8.5h3v3c0 1.4-.7 2.3-2 2.6l-.4-1c.6-.3.9-.7.9-1.6H8zm5 0h3v3c0 1.4-.7 2.3-2 2.6l-.4-1c.6-.3.9-.7.9-1.6H13z"/></symbol>
+  <symbol id="i-translate" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 5h9M7.5 3v2M5 5c.8 3 3 5.5 6 7M10 5c-.8 3.5-3 6.5-6.5 8M13 21l4-10 4 10M14.5 17.5h5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M3 9.5v5a1 1 0 0 0 1 1h3l5 4V4.5l-5 4H4a1 1 0 0 0-1 1z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9.5v5a1 1 0 0 0 1 1h3l5 4V4.5l-5 4H4a1 1 0 0 0-1 1z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l5 6m0-6l-5 6"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+</svg>
+
+<header>
+  <h1>Reproductor de letras</h1>
+  <nav>
+    <button data-view="player" class="on">Reproduciendo</button>
+    <button data-view="library">Biblioteca</button>
+    <button data-view="editor">Editor</button>
+    <button data-view="spotify">Spotify</button>
+    <button data-view="apple">Apple Music</button>
+  </nav>
+</header>
+
+<main>
+<!-- REPRODUCIENDO -->
+<section id="player" class="view active">
+  <!-- Panel izquierdo (estilo Apple Music, solo con letra) -->
+  <aside id="side">
+    <div class="art cur-art big-art"></div>
+    <div class="side-info">
+      <div class="js-title side-title">Sin canción</div>
+      <div class="js-artist side-artist"></div>
+    </div>
+    <div class="track js-track"><i class="js-fill"></i></div>
+    <div class="times"><span class="js-cur">0:00</span><span class="js-left">--:--</span></div>
+    <div class="side-ctrls">
+      <button class="ic sm js-lyrics" title="Ocultar letra"><svg><use href="#i-lyrics"/></svg></button>
+      <button class="ic js-prev" title="Anterior"><svg><use href="#i-prev"/></svg></button>
+      <button class="ic xl js-play" title="Reproducir / pausar"><svg class="ip"><use href="#i-play"/></svg><svg class="ipa"><use href="#i-pause"/></svg></button>
+      <button class="ic js-next" title="Siguiente"><svg><use href="#i-next"/></svg></button>
+      <button class="ic sm js-full" title="Pantalla completa (F)"><svg><use href="#i-full"/></svg></button>
+      <button class="ic sm js-more" title="Más opciones"><svg><use href="#i-more"/></svg></button>
+    </div>
+  </aside>
+
+  <!-- Sin letra: portada grande -->
+  <div id="nowView">
+    <div class="art cur-art hero-art"></div>
+    <div class="hero-info">
+      <div class="js-title hero-title">Sin canción</div>
+      <div class="js-artist hero-artist"></div>
+      <div id="hint">Elige una canción en Biblioteca, conecta Spotify o abre un archivo desde ⋯</div>
+    </div>
+  </div>
+
+  <div id="lyrics"></div>
+  <div id="kinetic">
+    <i class="guide gv"></i><i class="guide gh"></i>
+    <div id="kBox" title="Arrastra para mover · doble clic para volver a la posición inicial">
+      <div id="kWords"></div><div id="kTr"></div>
+      <div id="kGap" class="gapnote" aria-label="Música"><i></i><i></i><i></i><i></i></div>
+      <i id="kSize" title="Arrastra para cambiar el tamaño"></i>
+      <i id="kHome" title="Devolver a su lugar">↺</i>
+    </div>
+  </div>
+  <audio id="audio" preload="metadata"></audio>
+</section>
+
+<!-- BIBLIOTECA -->
+<section id="library" class="view page">
+  <div class="libHead">
+    <h2>Biblioteca</h2>
+    <input id="libFilter" type="search" placeholder="Buscar…" style="width:min(320px,100%)">
+    <button id="libRefresh">Actualizar</button>
+    <button id="libFetch" title="Busca en LRCLIB la letra de las canciones sin .lrc y la guarda en la carpeta biblioteca">Buscar letras que faltan</button>
+  </div>
+  <p class="muted">Canciones y letras de la carpeta <b>biblioteca/</b> (el audio, su .lrc y su portada deben llamarse igual). Las letras sin audio se abren en el Editor.</p>
+  <div id="libList"></div>
+</section>
+
+<!-- EDITOR (editor.js): texto, sincronización por línea/palabra/letra y traducción -->
+<section id="editor" class="view">
+  <aside id="edNav">
+    <button data-ed="texto" class="on"><span>✎</span>Texto</button>
+    <button data-ed="sync"><span>♫</span>Sincronizar</button>
+    <button data-ed="tr"><span>文A</span>Traducción</button>
+  </aside>
+  <div id="edMain">
+    <div id="edHead">
+      <span id="edArt" class="art"></span>
+      <div class="who"><b id="edTitle">Sin canción</b><span id="edArtist"></span></div>
+      <span id="edState" class="muted"></span>
+      <button id="edLoad" title="Trae la letra (y sus tiempos) de la canción que suena">Cargar de la canción</button>
+      <button id="edSave" class="primary">Guardar</button>
+    </div>
+
+    <div id="ed-texto" class="edPane">
+      <div class="bar">
+        <button id="findBtn">Buscar en LRCLIB</button>
+        <button id="edFix">Corregir formato</button>
+        <span class="muted">Una línea por verso y un renglón vacío entre estrofas. Escribe los coros completos (sin "x2").</span>
+      </div>
+      <div id="edWarn"></div>
+      <textarea id="edText" spellcheck="false" placeholder="Escribe o pega la letra aquí (también acepta un .lrc con tiempos)"></textarea>
+    </div>
+
+    <div id="ed-sync" class="edPane" hidden>
+      <div class="bar">
+        <div id="edMode" class="seg"><button data-m="linea" class="on">Línea</button><button data-m="palabra">Palabra</button><button data-m="letra">Letra</button></div>
+        <button id="edBack" title="Atrás 3 s">↺ 3s</button>
+        <button id="edFwd" title="Adelante 3 s">3s ↻</button>
+        <select id="edSpeed" title="Velocidad (solo audio local)"><option value="1">1×</option><option value="0.75">0.75×</option><option value="0.5">0.5×</option></select>
+        <span id="edTime" class="muted">0:00</span>
+        <span id="edInfo" class="muted"></span>
+      </div>
+      <p id="edHelp" class="muted"></p>
+      <ol id="syncList"></ol>
+      <div id="edArrows"><button id="edUp" title="Línea anterior (↑)">︿</button><button id="edDown" title="Línea siguiente (↓)">﹀</button></div>
+    </div>
+
+    <div id="ed-tr" class="edPane" hidden>
+      <div class="bar">
+        <span>Del original al</span>
+        <select id="trLang">
+          <option value="es">Español</option><option value="en">Inglés</option><option value="pt">Portugués</option>
+          <option value="fr">Francés</option><option value="it">Italiano</option><option value="de">Alemán</option>
+        </select>
+        <button id="trCopy" title="Copia la letra como [00:05.74] texto, lista para traducir en otro lado">Copiar para traducir</button>
+        <button id="trDl" title="Descarga la letra como [00:05.74] texto, lista para traducir en otro lado">Descargar para traducir</button>
+        <button id="trImportBtn">Importar traducción…</button>
+        <button id="trDlDone" title="Descarga la traducción ya hecha (Canción.es.lrc)">Descargar traducción</button>
+        <button id="trClear">Borrar traducción</button>
+        <span id="trInfo" class="muted"></span>
+      </div>
+      <div id="trImport" hidden>
+        <textarea id="trPaste" rows="7" placeholder="Pega la traducción en cualquiera de estos formatos:&#10;[00:05.74] Primera línea traducida   (con tiempos: se une por tiempo)&#10;Primera línea traducida               (sin tiempos: una por verso, en orden)"></textarea>
+        <button id="trApply">Aplicar</button>
+      </div>
+      <div id="trGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SPOTIFY -->
+<section id="spotify" class="view page">
+  <div class="glass">
+    <div class="svcHead"><span class="dot">♫</span><div><h2>Spotify</h2><span id="spStatus" class="muted">Desconectado</span></div></div>
+    <p class="muted" style="margin:0">
+      La música suena en Spotify (celular, PC o TV) y aquí se muestra tu letra de la biblioteca,
+      sincronizada con el segundo en que va. Debe llamarse <b>Artista - Canción.lrc</b> (o solo <b>Canción.lrc</b>).
+    </p>
+    <div class="bar">
+      <button id="spLogin" class="primary">Conectar Spotify</button>
+      <button id="spFollow">Seguir Spotify</button>
+      <button id="spLogout">Desconectar</button>
+    </div>
+    <details>
+      <summary class="muted">Configuración</summary>
+      <div style="display:grid;gap:8px;margin-top:10px">
+        <input id="spClient" type="text" placeholder="Client ID de tu app de Spotify">
+        <p class="muted" style="margin:0">Redirect URI que debes registrar en tu app: <b id="spRedirect"></b></p>
+      </div>
+    </details>
+  </div>
+</section>
+<!-- APPLE MUSIC -->
+<section id="apple" class="view page">
+  <div class="glass">
+    <div class="svcHead"><span class="dot"></span><div><h2>Apple Music</h2><span id="amStatus" class="muted">Desconectado</span></div></div>
+    <p class="muted" style="margin:0">
+      Prueba con Apple Music. Necesitas un <b>developer token</b> (cuenta de Apple Developer) y una suscripción
+      activa. Abre esta página desde <b>http://127.0.0.1:8080</b>.
+    </p>
+    <input id="amToken" type="text" placeholder="Pega tu developer token (JWT)">
+    <div class="bar"><button id="amConnect" class="primary">Conectar Apple Music</button></div>
+    <div class="bar">
+      <input id="amQuery" type="search" placeholder="Buscar canción..." style="flex:1">
+      <button id="amSearch">Buscar</button>
+    </div>
+    <div id="amResults"></div>
+  </div>
+</section>
+</main>
+
+<!-- BARRA DE REPRODUCCIÓN -->
+<footer class="dock">
+  <div class="ctrls">
+    <button class="ic js-prev" title="Anterior"><svg><use href="#i-prev"/></svg></button>
+    <button class="ic big js-play" title="Reproducir / pausar"><svg class="ip"><use href="#i-play"/></svg><svg class="ipa"><use href="#i-pause"/></svg></button>
+    <button class="ic js-next" title="Siguiente"><svg><use href="#i-next"/></svg></button>
+  </div>
+  <div class="np">
+    <button class="art cur-art thumb" id="thumb" title="Ver reproduciendo"></button>
+    <div class="np-main">
+      <div class="np-text">
+        <span class="js-title np-title">Sin canción</span>
+        <span class="js-artist np-artist"></span>
+      </div>
+      <div class="np-prog">
+        <span class="js-cur">0:00</span>
+        <div class="track js-track"><i class="js-fill"></i></div>
+        <span class="js-left">--:--</span>
+      </div>
+    </div>
+  </div>
+  <div class="tools">
+    <button class="ic" id="lyricsBtn" title="Letra"><svg><use href="#i-lyrics"/></svg></button>
+    <button class="ic" id="trBtn" title="Letra: original / traducida / ambas"><svg><use href="#i-translate"/></svg></button>
+    <button class="ic" id="moreBtn" title="Más opciones"><svg><use href="#i-more"/></svg></button>
+    <button class="ic" id="volBtn" title="Silenciar"><svg class="iv"><use href="#i-vol"/></svg><svg class="im"><use href="#i-mute"/></svg></button>
+    <input id="vol" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volumen">
+    <button class="ic" id="fsBtn" title="Pantalla completa"><svg><use href="#i-full"/></svg></button>
+  </div>
+</footer>
+
+<!-- Menú ⋯ -->
+<div id="menu" hidden>
+  <label class="btn wide">Abrir canción, .lrc o traducción…
+    <input id="files" type="file" accept="audio/*,.lrc,.txt" multiple hidden>
+  </label>
+  <div class="row"><span>Estilo de letra</span>
+    <select id="themeSel">
+      <option value="apple">Apple Music</option>
+      <option value="lista">Color de portada</option>
+      <option value="kinetico">Palabra por palabra</option>
+      <option value="maquina">Máquina de escribir</option>
+      <option value="rueda">Rueda</option>
+      <option value="contexto">Anterior y siguiente</option>
+    </select>
+  </div>
+  <div class="row"><span>Mostrar letra</span>
+    <select id="trSel">
+      <option value="orig">Original</option>
+      <option value="tr">Traducida</option>
+      <option value="ambas">Ambas a la vez</option>
+    </select>
+  </div>
+  <div class="row"><span>Tamaño</span><input id="sizeRange" type="range" min="20" max="80" value="34"></div>
+  <div class="row"><span>Desfase</span>
+    <span class="stepper"><button id="offMinus">−0.1</button><b id="offVal">0.0s</b><button id="offPlus">+0.1</button></span>
+  </div>
+  <button id="kReset" class="wide">Devolver la letra a su lugar</button>
+  <button id="pasteTrBtn" class="wide">Pegar traducción…</button>
+  <div id="pasteTrBox" hidden>
+    <textarea id="pasteTr" rows="7" placeholder="[00:05.74] Primera línea traducida&#10;[00:10.31] Segunda línea traducida"></textarea>
+    <button id="saveTr" class="wide">Guardar traducción</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="spotify.js"></script>
+<script src="apple.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reproductor de letras · TV</title>
+<!-- Versión para televisores con navegador antiguo (Samsung 2017 = Chrome 47).
+     Sin variables CSS, sin grid ni gap: solo cosas que ese navegador entiende. -->
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#121016;color:#fff;font-family:"Samsung One","SamsungOne",Helvetica,Arial,sans-serif;font-size:1.6vw}
+button{font:inherit;color:#fff;background:rgba(255,255,255,.1);border:0;border-radius:999px;padding:.6em 1.3em;cursor:pointer}
+button:hover,button:focus{background:rgba(255,255,255,.25);outline:none}
+.hidden{display:none!important}
+
+/* ---------- Lista de canciones ---------- */
+#listView{height:100%;overflow-y:auto;padding:4vh 6vw}
+#listView h1{font-size:2.6vw;margin:0 0 .2em}
+#listView p{color:rgba(255,255,255,.55);margin:0 0 2vh}
+#list button{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:100%;text-align:left;
+  background:none;border-radius:1vw;padding:1vh 1vw;margin-bottom:.6vh}
+#list button:hover,#list button:focus{background:rgba(255,255,255,.12)}
+#list .thumb{width:6vw;height:6vw;border-radius:.5vw;background:#2a2533 center/cover no-repeat;margin-right:1.5vw;
+  -webkit-flex:none;flex:none;text-align:center;line-height:6vw;color:rgba(255,255,255,.35);font-size:2.5vw}
+#list .name{-webkit-flex:1;flex:1;font-size:1.8vw}
+#list .badge{font-size:1vw;color:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:.2em .8em}
+
+/* ---------- Reproduciendo (estilo Apple Music) ---------- */
+#playerView{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;background:#3a2f4a;
+  -webkit-transition:background-color 1s;transition:background-color 1s}
+#bg{position:absolute;top:-20%;left:-20%;width:140%;height:140%;background:center/cover no-repeat;opacity:.55;
+  -webkit-filter:blur(60px) saturate(1.5);filter:blur(60px) saturate(1.5)}
+#shade{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.3)}
+#side{position:absolute;top:0;bottom:0;left:0;width:40%;padding:0 4vw 0 6vw;
+  display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center}
+#cover{width:26vw;height:26vw;border-radius:.8vw;background:#2a2533 center/cover no-repeat;box-shadow:0 2vw 5vw rgba(0,0,0,.45);
+  text-align:center;line-height:26vw;font-size:9vw;color:rgba(255,255,255,.3)}
+#title{font-size:1.9vw;font-weight:bold;margin-top:3vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:26vw}
+#artist{font-size:1.5vw;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:26vw}
+#track{width:26vw;height:.6vh;min-height:4px;background:rgba(255,255,255,.25);border-radius:99px;margin-top:2.5vh;position:relative;cursor:pointer}
+#fill{position:absolute;top:0;left:0;bottom:0;width:0;background:#fff;border-radius:99px}
+#times{width:26vw;display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;
+  font-size:1vw;color:rgba(255,255,255,.55);margin-top:.6vh}
+#ctrls{width:26vw;margin-top:2vh;text-align:center}
+#ctrls button{background:none;font-size:2.4vw;padding:.2em .6em;margin:0 .3vw}
+#ctrls button:hover,#ctrls button:focus{background:rgba(255,255,255,.15)}
+#extra{width:26vw;margin-top:2vh;text-align:center}
+#extra button{font-size:1.1vw;margin:0 .3vw}
+#extra button.off{opacity:.5}
+
+#lyricsBox{position:absolute;top:0;bottom:0;left:40%;right:0;overflow:hidden;padding-right:5vw}
+#lyrics{-webkit-transition:-webkit-transform .6s ease;transition:transform .6s ease}
+#lyrics p{margin:0;padding:1.1vh 0;font-size:3.2vw;font-weight:bold;line-height:1.15;color:rgba(255,255,255,.32);cursor:pointer;
+  -webkit-transition:color .35s;transition:color .35s}
+#lyrics p.now{color:#fff}
+#lyrics small{display:block;font-size:.5em;font-weight:normal;margin-top:.3em}
+body.no-tr #lyrics small{display:none}
+#hint{position:absolute;left:40%;top:45%;font-size:2vw;color:rgba(255,255,255,.6);padding-right:5vw}
+</style>
+</head>
+<body>
+
+<!-- LISTA -->
+<div id="listView">
+  <button class="fsBtn" style="float:right">⛶ Pantalla completa</button>
+  <h1>Reproductor de letras</h1>
+  <p>Elige una canción con el control. Durante la canción: ▶❚❚ pausa, ⏪ ⏩ adelanta o retrocede, «Volver» regresa aquí.</p>
+  <div id="list">Cargando la biblioteca…</div>
+</div>
+
+<!-- REPRODUCIENDO -->
+<div id="playerView" class="hidden">
+  <div id="bg"></div>
+  <div id="shade"></div>
+  <div id="side">
+    <div id="cover"></div>
+    <div id="title"></div>
+    <div id="artist"></div>
+    <div id="track"><div id="fill"></div></div>
+    <div id="times"><span id="tCur">0:00</span><span id="tLeft">-0:00</span></div>
+    <div id="ctrls">
+      <button id="prevBtn" title="Anterior">⏮</button>
+      <button id="playBtn" title="Reproducir / pausar">❚❚</button>
+      <button id="nextBtn" title="Siguiente">⏭</button>
+    </div>
+    <div id="extra">
+      <button id="trBtn">Letra: ambas</button>
+      <button id="backBtn">Volver a la lista</button>
+      <button class="fsBtn">⛶ Pantalla completa</button>
+    </div>
+  </div>
+  <div id="lyricsBox"><div id="lyrics"></div></div>
+  <div id="hint" class="hidden"></div>
+  <audio id="audio" preload="auto"></audio>
+</div>
+
+<script src="tv.js"></script>
+</body>
+</html>

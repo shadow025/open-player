@@ -1,0 +1,7 @@
+.DS_Store
+# Letras y canciones personales: no se suben
+biblioteca/*
+!biblioteca/.gitkeep
+# Llaves de Apple Music
+*.p8
+node_modules/
