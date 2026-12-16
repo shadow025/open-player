@@ -1,0 +1,71 @@
+PROMPT PARA QUE UNA IA MONTE ESTE PROYECTO
+==========================================
+
+Cómo usarlo:
+1. Copia todo el texto que está entre las dos líneas de guiones (-----).
+2. Pégalo en un asistente de IA que pueda ejecutar comandos en tu computador
+   (por ejemplo, Claude Code).
+3. Si quieres usar Spotify, cambia el valor de SPOTIFY_CLIENT_ID antes de pegarlo.
+
+-----------------------------------------------------------------------
+
+Quiero montar en mi computador el proyecto "Open Player", un reproductor de música con letras
+sincronizadas.
+Repositorio: https://github.com/shadow025/open-player
+
+Datos que te doy (cambia los que necesites):
+- Carpeta donde instalarlo: ~/open-player
+- Puerto: 8080
+- SPOTIFY_CLIENT_ID: (déjalo vacío si no voy a usar Spotify)
+
+Cómo es el proyecto, para que no lo cambies:
+- HTML, CSS y JavaScript puro. NO tiene package.json ni pasos de compilación.
+  No instales frameworks, no ejecutes "npm install" para la app y no conviertas el proyecto
+  a React, Vite ni nada parecido.
+- Lo sirve servidor.py (Python 3, solo usa la biblioteca estándar).
+  Uso: python3 servidor.py [puerto]
+- Las canciones y letras van en la carpeta biblioteca/. Esa carpeta está vacía en el repo
+  a propósito.
+
+Pasos que debes hacer:
+1. Comprueba que estén instalados git y python3 (python3 --version).
+   Si falta alguno, dime cómo instalarlo en mi sistema y espera a que te confirme.
+2. Clona el repositorio en la carpeta indicada. Si la carpeta ya existe, pregúntame antes de
+   tocar nada.
+3. Comprueba si el puerto está libre (en Mac o Linux: lsof -i :PUERTO).
+   Si está ocupado, dime qué programa lo usa y propón otro puerto.
+4. Arranca el servidor en segundo plano desde la carpeta del proyecto:
+   - Mac o Linux: nohup python3 servidor.py PUERTO >> servidor.log 2>&1 &
+   - Windows: start /b python servidor.py PUERTO
+5. Comprueba que responde: http://127.0.0.1:PUERTO/ debe devolver 200, y lo mismo
+   /app.js y /biblioteca/.
+6. Abre http://127.0.0.1:PUERTO en el navegador. Usa 127.0.0.1, no "localhost",
+   porque Spotify no acepta localhost.
+7. Dame la IP local del computador (en Mac: ipconfig getifaddr en0) para abrirlo desde el
+   televisor en http://IP:PUERTO, estando en la misma red Wi-Fi.
+8. Solo si te di un SPOTIFY_CLIENT_ID: recuérdame agregar exactamente
+   http://127.0.0.1:PUERTO/ en "Redirect URIs" de mi app en
+   https://developer.spotify.com/dashboard, y pegar el Client ID en la pestaña Spotify del
+   reproductor.
+   Nunca me pidas el Client Secret: no hace falta.
+9. Explícame cómo agregar música. En biblioteca/ se copian archivos con el mismo nombre
+   "Artista - Canción":
+   - el audio (.mp3, .m4a, .flac…);
+   - la portada (.jpg o .png), opcional;
+   - la letra (.lrc), opcional.
+   Si falta la letra, la app la busca sola en LRCLIB.
+10. Al final dame un resumen con:
+    - la dirección para abrirlo en el computador y en el televisor;
+    - cómo detener el servidor (en Mac o Linux: pkill -f "servidor.py PUERTO");
+    - cómo volver a arrancarlo.
+
+Reglas:
+- No modifiques el código del proyecto, salvo que algo falle. Si falla, explícame el error
+  antes de cambiar nada.
+- No subas nada a GitHub ni hagas commits.
+- No escribas ni descargues letras de canciones por tu cuenta. Las letras las pongo yo o las
+  busca la app.
+- No guardes contraseñas, tokens ni llaves (.p8) dentro de la carpeta del repositorio.
+- Responde en español.
+
+-----------------------------------------------------------------------
