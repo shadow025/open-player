@@ -11,7 +11,7 @@ const audio = $('#audio');
 let lines = [];        // [{t: segundos, text, tr}]
 let current = -1;      // línea activa
 let offset = 0;        // ajuste de sincronía en segundos
-let source = 'local';  // 'local' | 'apple' | 'spotify'
+let source = 'local';  // 'local' | 'apple' (MusicKit) | 'musica' (app Apple Music) | 'spotify'
 let music = null;      // instancia de MusicKit (apple.js)
 let songName = '';     // "Artista - Canción" (para nombrar el .lrc)
 let libSong = null;    // canción de la biblioteca que suena (para anterior/siguiente)
@@ -76,27 +76,32 @@ const WORDS_FILE = /\.palabras\.lrc$/i;  // Canción.palabras.lrc = tiempos por 
 // ---------- Control del reproductor (local, Apple Music o Spotify) ----------
 function now() {
   if (source === 'spotify') return spNow();
+  if (source === 'musica') return amNow();
   return source === 'apple' && music ? music.currentPlaybackTime : audio.currentTime;
 }
 
 function duration() {
   if (source === 'spotify') return sp.dur;
+  if (source === 'musica') return am.dur;
   return source === 'apple' && music ? music.currentPlaybackDuration : audio.duration || 0;
 }
 
 function isPlaying() {
   if (source === 'spotify') return sp.playing;
+  if (source === 'musica') return am.playing;
   return source === 'apple' && music ? music.isPlaying : !audio.paused;
 }
 
 function seek(t) {
   if (source === 'spotify') spSeek(t);
+  else if (source === 'musica') amSeek(t);
   else if (source === 'apple' && music) music.seekToTime(t);
   else audio.currentTime = t;
 }
 
 function togglePlay() {
   if (source === 'spotify') spToggle();
+  else if (source === 'musica') amToggle();
   else if (source === 'apple' && music) music.isPlaying ? music.pause() : music.play();
   else if (audio.src) audio.paused ? audio.play() : audio.pause();
 }
@@ -105,11 +110,13 @@ function togglePlay() {
 function prevTrack() {
   if (now() > 3) return seek(0);
   if (source === 'spotify') return spSkip('previous');
+  if (source === 'musica') return amSkip('previous');
   if (!stepLibrary(-1)) seek(0);
 }
 
 function nextTrack() {
   if (source === 'spotify') return spSkip('next');
+  if (source === 'musica') return amSkip('next');
   stepLibrary(1);
 }
 
@@ -351,6 +358,7 @@ function setVolume(v) {
   audio.volume = v;
   if (music) music.volume = v;
   if (source === 'spotify') spVolume(v);
+  if (source === 'musica') amVolume(v);
 }
 $('#vol').oninput = e => setVolume(+e.target.value);
 $('#volBtn').onclick = () => {

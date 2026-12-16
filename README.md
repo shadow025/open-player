@@ -108,10 +108,29 @@ El modo acompañante muestra la letra de lo que suena en Spotify, en cualquier d
    - El Client ID no es secreto.
    - El Client Secret no hace falta y nunca se debe compartir.
 
-## Apple Music (opcional, sin probar con una cuenta real)
+## Apple Music (opcional)
 
-Necesitas una cuenta de Apple Developer, una llave de MusicKit (`.p8`) y una suscripción a
-Apple Music.
+### Modo acompañante (recomendado, gratis)
+
+Igual que con Spotify: pones la música en la app **Apple Music** y el reproductor muestra la letra
+sincronizada. Funciona con la app del mismo equipo donde corre `servidor.py`. La página la puedes
+abrir desde otro aparato de la misma red (iPad, celular, televisor) con `http://IP-DEL-EQUIPO:8080`.
+
+1. Arranca `servidor.py` en el equipo que tiene Apple Music.
+2. En la pestaña Apple Music, pulsa **Seguir lo que suena en Apple Music**.
+
+Desde la barra puedes pausar, saltar, cambiar de canción y, en Mac, el volumen.
+
+- **Mac:** usa la app Música. La primera vez, macOS pregunta si Python (o Terminal) puede
+  controlar Música: acepta. Si lo negaste, actívalo en Ajustes del Sistema → Privacidad y
+  seguridad → Automatización.
+- **Windows (sin probar todavía):** usa la app Apple Music o iTunes. Instala antes
+  `pip install winsdk`. El volumen no se puede cambiar desde la página.
+
+### MusicKit (suena en el navegador, sin probar con una cuenta real)
+
+Necesitas una cuenta de Apple Developer (de pago), una llave de MusicKit (`.p8`) y una
+suscripción a Apple Music.
 
 1. Instala la dependencia:
 
@@ -125,7 +144,7 @@ Apple Music.
    node generar-token.mjs TEAM_ID KEY_ID AuthKey_XXXX.p8
    ```
 
-3. Pega el token en la pestaña Apple Music.
+3. Pega el token en la pestaña Apple Music, dentro de "Otra forma: MusicKit".
 
 No subas nunca el archivo `.p8` al repositorio.
 
@@ -138,7 +157,8 @@ No subas nunca el archivo `.p8` al repositorio.
 | `app.js` | Reproductor, biblioteca, lectura de `.lrc`, búsqueda en LRCLIB |
 | `editor.js` | Editor: texto, sincronización y traducción |
 | `spotify.js` | Modo acompañante de Spotify |
-| `apple.js` | Apple Music (MusicKit) |
+| `apple.js` | Apple Music: modo acompañante y MusicKit |
+| `musica_app.py` | Lee y controla la app Apple Music (Mac y Windows) para el modo acompañante |
 | `tv.html`, `tv.js` | Versión para televisores antiguos (ES5) |
 | `servidor.py` | Sirve la página, permite saltar dentro del audio en Safari y guarda las letras (PUT) |
 | `iniciar.command` | Doble clic en Mac para arrancar |

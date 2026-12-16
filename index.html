@@ -183,18 +183,25 @@
 <!-- APPLE MUSIC -->
 <section id="apple" class="view page">
   <div class="glass">
-    <div class="svcHead"><span class="dot"></span><div><h2>Apple Music</h2><span id="amStatus" class="muted">Desconectado</span></div></div>
+    <div class="svcHead"><span class="dot"></span><div><h2>Apple Music</h2><span id="amFollowStatus" class="muted">Sin seguir</span></div></div>
     <p class="muted" style="margin:0">
-      Prueba con Apple Music. Necesitas un <b>developer token</b> (cuenta de Apple Developer) y una suscripción
-      activa. Abre esta página desde <b>http://127.0.0.1:8080</b>.
+      Pon la música en la app <b>Apple Music</b> del equipo donde corre <b>servidor.py</b> (Mac o Windows) y aquí
+      verás la letra sincronizada. Puedes abrir esta página desde otro aparato, como un iPad o el celular, en la misma red.
     </p>
-    <input id="amToken" type="text" placeholder="Pega tu developer token (JWT)">
-    <div class="bar"><button id="amConnect" class="primary">Conectar Apple Music</button></div>
-    <div class="bar">
-      <input id="amQuery" type="search" placeholder="Buscar canción..." style="flex:1">
-      <button id="amSearch">Buscar</button>
-    </div>
-    <div id="amResults"></div>
+    <div class="bar"><button id="amFollow" class="primary">Seguir lo que suena en Apple Music</button></div>
+    <details>
+      <summary class="muted">Otra forma: MusicKit (suena en el navegador, necesita cuenta de Apple Developer)</summary>
+      <div style="display:grid;gap:8px;margin-top:10px">
+        <span id="amStatus" class="muted">Desconectado</span>
+        <input id="amToken" type="text" placeholder="Pega tu developer token (JWT)">
+        <div class="bar"><button id="amConnect">Conectar MusicKit</button></div>
+        <div class="bar">
+          <input id="amQuery" type="search" placeholder="Buscar canción..." style="flex:1">
+          <button id="amSearch">Buscar</button>
+        </div>
+        <div id="amResults"></div>
+      </div>
+    </details>
   </div>
 </section>
 </main>

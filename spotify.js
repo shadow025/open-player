@@ -125,7 +125,8 @@ function findLyrics(item) {
       || withLrc.find(s => titles.includes(norm(s.name)));
 }
 
-async function spLoadTrack(item) {
+// stillHere: dice si esa canción sigue sonando (también lo usa el acompañante de Apple Music)
+async function spLoadTrack(item, stillHere = () => sp.id === item.id) {
   setTrack(item.name, item.artists.map(a => a.name).join(', '), item.album?.images?.[0]?.url);
   await libReady;
   const s = findLyrics(item);
@@ -133,10 +134,9 @@ async function spLoadTrack(item) {
   if (s) return;
   // Sin .lrc propio: se busca la letra sincronizada en LRCLIB (gratis, sin cuenta)
   setHint('Buscando letra en LRCLIB…');
-  const id = item.id;
   const name = songName;
   const r = await fetchAndStore(name, item.name, item.artists[0].name, item.duration_ms / 1000);
-  if (sp.id !== id) return;   // ya cambió de canción
+  if (!stillHere()) return;   // ya cambió de canción
   await (libReady = loadLibrary());   // queda guardada en biblioteca/: la próxima vez es local
   const s2 = findLyrics(item) || library.find(x => x.name === name.replace(/[\/\\:*?"<>|]/g, ' ').trim());
   setHint('');

@@ -3,7 +3,8 @@
 # - escucha en toda la red local, para abrirlo desde el televisor
 # - no guarda en caché (así se ven al instante los .lrc que cambies)
 # Uso: python3 servidor.py [puerto]
-import os, re, socket, sys
+import json, os, re, socket, sys
+import musica_app   # modo acompañante de Apple Music
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 PUERTO = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
@@ -59,6 +60,33 @@ class Handler(SimpleHTTPRequestHandler):
             destino.write(trozo)
             restante -= len(trozo)
 
+
+    def _json(self, d, codigo=200):
+        cuerpo = json.dumps(d).encode()
+        self.send_response(codigo)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Content-Length', str(len(cuerpo)))
+        self.end_headers()
+        self.wfile.write(cuerpo)
+
+    def do_GET(self):
+        # Qué suena en la app de Apple Music de este equipo
+        if self.path.split('?')[0] == '/api/musica':
+            return self._json(musica_app.estado())
+        super().do_GET()
+
+    def do_POST(self):
+        # Controla la app de Apple Music: /api/musica?cmd=playpause|next|previous|seek|volume&v=número
+        from urllib.parse import urlsplit, parse_qs
+        url = urlsplit(self.path)
+        if url.path != '/api/musica':
+            return self.send_error(404)
+        q = parse_qs(url.query)
+        try:
+            musica_app.orden(q.get('cmd', [''])[0], float(q.get('v', ['0'])[0]))
+            self._json({'ok': True})
+        except Exception as e:
+            self._json({'ok': False, 'error': str(e)}, 400)
 
     def do_PUT(self):
         # Solo permite guardar letras (.lrc o .txt) dentro de biblioteca/, sin sobrescribir

@@ -60,3 +60,15 @@ vuelve a pulsar, y recargar con marcas sin guardar pide confirmación.
   elige la mejor; si ninguna sirve, se guarda solo el texto (.txt) para sincronizarla en el Editor.
 - Spotify podía lanzar la misma búsqueda dos veces: la segunda encontraba el .lrc ya guardado
   (409) y guardaba además un .txt de sobra. Ahora la búsqueda de una canción se hace una sola vez.
+
+## Apple Music en modo acompañante (16/12/2026)
+- `servidor.py` responde `GET /api/musica` (qué suena y en qué segundo) y `POST /api/musica?cmd=`
+  (playpause, next, previous, seek, volume). La lectura está en `musica_app.py`.
+- Mac: JavaScript for Automation (`osascript -l JavaScript`), no AppleScript, para que los segundos
+  salgan como número y no con coma decimal según el idioma del sistema. Probado con la app Música.
+- Con Música en pausa y sin canción elegida, `currentTrack` da error: se muestra "no está reproduciendo".
+- Windows: controles de medios de Windows (`winsdk`). Sin probar: falta ver si Apple Music para
+  Windows informa la posición al segundo; si no, la letra se puede desfasar.
+- La app no da la portada: se busca en `itunes.apple.com/search` (permite CORS). Exige que coincida
+  el artista; con solo el título salía la portada de otra canción del mismo nombre.
+- La letra se busca igual que con Spotify (se reusa `spLoadTrack`).
