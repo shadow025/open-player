@@ -1,0 +1,11 @@
+Pon aquí tus canciones con el MISMO nombre para todo:
+
+  Artista - Canción.mp3      el audio (mp3, m4a, aac, wav, ogg, opus, flac)
+  Artista - Canción.lrc      la letra sincronizada (formato estándar, sirve para Musixmatch)
+  Artista - Canción.es.lrc   traducción opcional (mismos tiempos; "es" = idioma)
+  Artista - Canción.jpg      portada opcional (jpg, png o webp): da el color de fondo
+
+Mayúsculas/minúsculas no importan al emparejar.
+Para Spotify basta con el .lrc (y su traducción), sin audio.
+Lo que exportes desde el Editor se descarga con estos nombres:
+muévelo a esta carpeta y presiona "Actualizar" en la pestaña Biblioteca.
