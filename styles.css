@@ -3,7 +3,14 @@
   --bg:#0e0c12; --panel:#17141d; --ink:#f5f3f8; --dim:#8b85a0; --acc:#fa2d48;
   --glass:rgba(38,34,46,.55); --line:rgba(255,255,255,.1);
   --size:34px; --cover:hsl(265 30% 36%); --cover-img:none;
+  /* Escala por resolución (como en la versión TV): pantallas grandes = letra, portada y controles más grandes.
+     --size es el tamaño que eliges con el deslizador; --fs es el que realmente se usa. */
+  --k:1; --fs:calc(var(--size) * var(--k));
 }
+@media (min-width:1400px){:root{--k:1.25}}
+@media (min-width:1800px){:root{--k:1.6}}
+@media (min-width:2300px){:root{--k:2.1}}
+@media (min-width:3000px){:root{--k:2.8}}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;
@@ -23,21 +30,21 @@ h2{margin:0;font-size:26px;letter-spacing:-.02em}
 
 /* ---------- Encabezado y vistas ---------- */
 /* Barra de arriba: vidrio en las páginas; en "Reproduciendo" flota transparente sobre el fondo */
-header{position:relative;z-index:12;display:flex;align-items:center;gap:16px;padding:14px 28px;
+header{position:relative;z-index:12;display:flex;align-items:center;gap:16px;padding:calc(14px * var(--k)) calc(28px * var(--k));
   background:rgba(14,12,18,.55);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);
   border-bottom:1px solid var(--line);transition:opacity .4s,background .4s}
 header h1{display:flex;align-items:center;gap:10px;font-size:0;   /* solo el logo, sin el texto */
   font-weight:700;margin:0 auto 0 0;letter-spacing:-.01em}
 /* logo: el personaje pixel art */
-header h1::before{content:'';width:17px;height:34px;background:url(personaje.png) center/contain no-repeat;image-rendering:pixelated}
+header h1::before{content:'';width:calc(17px * var(--k));height:calc(34px * var(--k));background:url(personaje.png) center/contain no-repeat;image-rendering:pixelated}
 nav{display:flex;gap:2px;padding:4px;border-radius:999px;flex-wrap:wrap;background:rgba(255,255,255,.08);border:1px solid var(--line);
   -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-nav button{background:none;padding:7px 16px;font-size:13px;font-weight:500;color:rgba(255,255,255,.72);transition:background .2s,color .2s}
+nav button{background:none;padding:calc(7px * var(--k)) calc(16px * var(--k));font-size:calc(13px * var(--k));font-weight:500;color:rgba(255,255,255,.72);transition:background .2s,color .2s}
 nav button:hover{color:#fff;background:rgba(255,255,255,.08)}
 nav button.on{background:#fff;color:#111;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 body.in-player header{position:fixed;top:0;left:0;right:0;background:linear-gradient(rgba(0,0,0,.28),transparent);
   border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none}
-body.in-player #player{padding-top:64px}
+body.in-player #player{padding-top:calc(64px * var(--k))}
 main{flex:1;min-height:0;display:flex}
 .view{display:none;flex:1;min-width:0;overflow:auto}
 .view.active{display:flex}
@@ -73,7 +80,7 @@ main{flex:1;min-height:0;display:flex}
 /* Letra (base) */
 #lyrics{flex:1;overflow-y:auto;padding:38vh 6vw 50vh;scrollbar-width:none}
 #lyrics::-webkit-scrollbar{display:none}
-#lyrics p{margin:0;padding:.35em .3em;font-size:var(--size);font-weight:800;line-height:1.15;letter-spacing:-.015em;
+#lyrics p{margin:0;padding:.35em .3em;font-size:var(--fs);font-weight:800;line-height:1.15;letter-spacing:-.015em;
   cursor:pointer;border-radius:10px;transition:color .35s,opacity .35s,filter .35s}
 #lyrics p small{display:block;margin-top:.3em;font-size:.5em;font-weight:500;letter-spacing:0}
 #player.no-tr #lyrics small,#player.no-tr #kTr{display:none}
@@ -111,21 +118,21 @@ main{flex:1;min-height:0;display:flex}
 #player.lyrics-on.kinetic.plain #kinetic{display:none!important}
 #player.lyrics-on.kinetic.plain #lyrics{display:block;padding:10vh 6vw 20vh 2vw}
 #side{flex-direction:column;justify-content:center;align-items:stretch;padding:5vh clamp(32px,6vw,90px);gap:min(14px,1.6vh);min-height:0;overflow:hidden}
-.big-art{width:100%;max-width:min(440px,46vh);flex:none;aspect-ratio:1;border-radius:10px;font-size:160px;box-shadow:0 24px 70px rgba(0,0,0,.45)}
-#side>*{max-width:min(440px,46vh);width:100%}
-.side-info{margin-top:18px}
-.side-title{font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.side-artist{font-size:17px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.times{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums;margin-top:-6px}
+.big-art{width:100%;max-width:min(calc(440px * var(--k)),46vh);flex:none;aspect-ratio:1;border-radius:10px;font-size:calc(160px * var(--k));box-shadow:0 24px 70px rgba(0,0,0,.45)}
+#side>*{max-width:min(calc(440px * var(--k)),46vh);width:100%}
+.side-info{margin-top:calc(18px * var(--k))}
+.side-title{font-size:calc(20px * var(--k));font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-artist{font-size:calc(17px * var(--k));color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.times{display:flex;justify-content:space-between;font-size:calc(12px * var(--k));color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums;margin-top:-6px}
 .side-ctrls{display:flex;justify-content:space-between;align-items:center}
-#side .track{flex:none;height:7px}
-#side .ic{width:54px;height:54px}
-#side .ic svg{width:30px;height:30px}
-#side .ic.xl{width:68px;height:68px}
-#side .ic.xl svg{width:42px;height:42px}
-#side .ic.sm{width:40px;height:40px;opacity:.6}
+#side .track{flex:none;height:calc(7px * var(--k))}
+#side .ic{width:calc(54px * var(--k));height:calc(54px * var(--k))}
+#side .ic svg{width:calc(30px * var(--k));height:calc(30px * var(--k))}
+#side .ic.xl{width:calc(68px * var(--k));height:calc(68px * var(--k))}
+#side .ic.xl svg{width:calc(42px * var(--k));height:calc(42px * var(--k))}
+#side .ic.sm{width:calc(40px * var(--k));height:calc(40px * var(--k));opacity:.6}
 #side .ic.sm:hover{opacity:1}
-#side .ic.sm svg{width:22px;height:22px}
+#side .ic.sm svg{width:calc(22px * var(--k));height:calc(22px * var(--k))}
 /* ventanas bajas: todo más compacto para que no se corte */
 @media (max-height:620px){
   #side .ic{width:44px;height:44px}
@@ -139,10 +146,10 @@ main{flex:1;min-height:0;display:flex}
 /* Estilo "Palabra por palabra" (historias de Instagram): mismo fondo y panel que Apple Music,
    y a la derecha solo la línea actual, palabra por palabra */
 #kinetic{flex:1;padding:10vh 8vw 130px;color:#fff;font-weight:900;text-transform:uppercase;line-height:.95;
-  font-size:calc(var(--size) * 1.5);text-shadow:0 2px 14px rgba(0,0,0,.35);overflow-wrap:anywhere}
+  font-size:calc(var(--fs) * 1.5);text-shadow:0 2px 14px rgba(0,0,0,.35);overflow-wrap:anywhere}
 /* tamaño (--ks) y posición (--kx, --ky) se cambian arrastrando y se recuerdan */
 #kBox{position:relative;display:inline-block;max-width:100%;cursor:grab;touch-action:none;user-select:none;
-  font-size:calc(var(--size) * 1.6 * var(--ks,1));transform:translate(var(--kx,0px),var(--ky,0px))}
+  font-size:calc(var(--fs) * 1.6 * var(--ks,1));transform:translate(var(--kx,0px),var(--ky,0px))}
 #kBox:active{cursor:grabbing}
 #kSize{position:absolute;right:-14px;bottom:-14px;width:22px;height:22px;border-radius:50%;cursor:nwse-resize;
   background:rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,0,0,.4);opacity:0;transition:opacity .2s}
@@ -393,7 +400,7 @@ input:focus,textarea:focus{outline:none;border-color:rgba(255,255,255,.35)}
 .gapnote i:nth-child(4){animation-delay:-.2s}
 @keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
 #player.in-gap .gapnote{display:flex}
-#lyrics .gapnote{font-size:calc(var(--size) * .9);margin:.2em .3em .5em;opacity:.95;filter:none}
+#lyrics .gapnote{font-size:calc(var(--fs) * .9);margin:.2em .3em .5em;opacity:.95;filter:none}
 #player.in-gap #kWords,#player.in-gap #kTr{display:none}
 #kGap{font-size:1.4em;margin:.2em auto}
 #lyrics p.gaphost{filter:none!important}
